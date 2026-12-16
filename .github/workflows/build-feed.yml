@@ -1,0 +1,59 @@
+name: Build opkg feed
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: opkg-feed
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feed
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: repository
+
+      - name: Check out skin
+        uses: actions/checkout@v4
+        with:
+          repository: skyjet18/skin-PLiHD
+          ref: openatv
+          path: skin
+          persist-credentials: false
+
+      - name: Check out MakeMePLi
+        uses: actions/checkout@v4
+        with:
+          repository: skyjet18/enigma2-plugin-systemplugins-makemepli
+          ref: main
+          path: makemepli
+          persist-credentials: false
+
+      - name: Build packages and index
+        shell: bash
+        run: |
+          version="$(date -u +%Y%m%d).${GITHUB_RUN_NUMBER}"
+          bash repository/.github/scripts/update-feed.sh \
+            "$PWD/repository" "$PWD/skin" "$PWD/makemepli" "$version"
+
+      - name: Commit and push feed changes
+        working-directory: repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add feed sources.txt
+          if git diff --cached --quiet; then
+            echo "Feed is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update opkg feed"
+          git push origin "HEAD:${{ github.event.repository.default_branch }}"
