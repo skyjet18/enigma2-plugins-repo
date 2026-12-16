@@ -4,10 +4,9 @@ This feed contains [PLi-FullNightHD](https://github.com/skyjet18/skin-PLiHD), [M
 
 ## Set up the feed
 
-After the first successful workflow run, add the feed on a compatible receiver:
+After the first successful workflow run, copy `skyjet18-feed.conf` to `/etc/opkg/` on a compatible receiver, then run:
 
 ```sh
-echo 'src/gz skyjet18 https://raw.githubusercontent.com/skyjet18/enigma2-plugins-repo/main/feed' > /etc/opkg/skyjet18.conf
 opkg update
 opkg install enigma2-plugin-skins-plihd-fullnighthd enigma2-plugin-systemplugins-makemepli enigma2-plugin-extensions-archivczsk enigma2-plugin-extensions-csfd
 ```
